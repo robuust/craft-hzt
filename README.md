@@ -77,6 +77,22 @@ The optional PDF brochure is returned as `course.brochure`, with media metadata 
 
 Map `course.name` to a Plain Text field to import the linked course's name alongside the calendar entry title. The plugin also provides a derived `schedule` value for a Plain Text field. Continuous events use the start date's weekday, for example `Elke dinsdag, van 09:00 tot 10:00`. Other events use their effective start date, for example `10 november 2026, van 09:00 tot 10:00`. The time range is omitted when either effective time is unset. Schedule text always uses Dutch formatting and preserves the API's calendar date and local times without timezone conversion. Raw API mappings remain unchanged.
 
+Once `GET /api/v1/events` includes `meetings`, add a Table field with the handle `meetings` to the event entry type. Turn off **Static Rows**, allow zero rows, and add this mapping inside `fieldMapping` in `config/hzt.php`.
+
+```php
+'meetings' => 'meetings',
+```
+
+Use the API keys as the column handles. Single-line text preserves the date and local time values for the website template to format. See [Craft's Table field documentation](https://craftcms.com/docs/5.x/reference/field-types/table.html).
+
+| Column heading | Handle | Type | API value |
+| --- | --- | --- | --- |
+| Date | `date` | Single-line text | `YYYY-MM-DD` |
+| Start time | `start_time` | Single-line text | `HH:mm` or `null` |
+| End time | `end_time` | Single-line text | `HH:mm` or `null` |
+
+The import preserves the chronological order of recorded meetings for both fixed and continuous courses. An empty `meetings` array clears the rows on the next import.
+
 When `imagesField` or `brochureField` is configured, the corresponding course files are downloaded into each Assets field's configured upload location. Files are matched by a SHA-256 hash of their contents against attached assets and existing assets in the same upload folder, including assets no longer attached to an entry. Duplicate files in one response are linked only once, and entries using the same upload folder can share assets. Existing upload-folder assets are indexed once per importer service instance; newly imported assets are added immediately. Old assets are unlinked when replaced or removed from the API response; their files remain in the volume. Existing duplicate assets are not deleted.
 
 Settings use Craft's standard [plugin configuration](https://craftcms.com/docs/5.x/extend/plugin-settings.html).
